@@ -3,7 +3,7 @@ Projeto e Análise de Algoritmos - EP1: Problema do Skyline
 
 Integrantes:
     - André Alves Paula da Costa - 834681
-    - Nome Completo (RA 000000)
+    - Rick Robert Tomaz Rezende (RA 831595)
     - Nome Completo (RA 000000)
 
 """
@@ -12,7 +12,8 @@ import sys
 import numpy as np
 from arquivos import ler_edificios, escrever_silhueta
 from imagem_svg import gerar_svg
-
+import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 
 def silhuetaEdificio(edificio:np.ndarray): #edificio = np.array([e,h,d])
     e = edificio
@@ -22,32 +23,6 @@ def silhuetaEdificio(edificio:np.ndarray): #edificio = np.array([e,h,d])
 
 
 def unirSilhuetas(s1:np.ndarray, s2:np.ndarray):
-    """
-
-    Une duas silhuetas em uma só, tomando em cada posição a maior das duas
-    alturas.
-
-    Parâmetros:
-        s1 -> silhueta: lista de pares (x, h), com x estritamente crescente
-        s2 -> silhueta no mesmo formato de s1
-
-    Retorno:
-        Silhueta da união, no mesmo formato.
-
-    ----
-
-    Convenções da silhueta (Seção 1 do enunciado do EP1):
-        - x estritamente crescente;
-        - sem dois pares consecutivos com a mesma altura;
-        - intervalos sem edifícios aparecem com altura 0;
-        - começa com altura positiva e termina com altura 0.
-
-    Se s1 e s2 mudam de altura no mesmo x, as duas mudanças são
-    consideradas antes de registrar a altura resultante.
-
-    Complexidade: O(p + q), sendo p e q os números de pares de s1 e s2.
-
-    """
     i = j = 0
     tam_1 = s1.size/2 #cada elemento de silhueta é no formato [x, h], então a quantidade de elementos [x,h] é metade do size
     tam_2 = s2.size/2
@@ -167,6 +142,23 @@ for dot in sky:
     s = s+'\n'
     file_out.write(s)
 file_out.close()
+
+if len(args) == 3:
+    x = [sky[0][0]] + [point[0] for point in sky]
+    h = [0] + [point[1] for point in sky]
+    ax = plt.gca()
+
+    ax.set_xticks(x)
+    ax.set_yticks(h)
+
+    plt.step(x, h, where='post')
+
+    plt.xlabel("x")
+    plt.ylabel("Height")
+    plt.title("Skyline")
+    plt.grid()
+    plt.savefig(args[2], format="svg", bbox_inches="tight")
+    
 
     
     
