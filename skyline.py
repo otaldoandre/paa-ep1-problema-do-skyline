@@ -9,35 +9,19 @@ Integrantes:
 """
 
 import sys
-
+import numpy as np
 from arquivos import ler_edificios, escrever_silhueta
 from imagem_svg import gerar_svg
 
 
-def silhuetaEdificio(edificio):
-    """
-
-    Devolve a silhueta de um único edifício (caso base da Divisão e Conquista).
-
-    Parâmetros:
-        edificio -> tripla (e, h, d) de inteiros, com 0 ≤ e < d e h > 0
-            e -> coordenada horizontal esquerda
-            h -> altura
-            d -> coordenada horizontal direita
-
-    Retorno:
-        Lista com dois pares: [(e, h), (d, 0)].
-
-    ----
-
-    O edifício ocupa o intervalo [e, d): inclui a esquerda e exclui a direita.
-    Por isso a altura volta a 0 exatamente em x = d.
-
-    """
-    raise NotImplementedError
+def silhuetaEdificio(edificio:np.ndarray): #edificio = np.array([e,h,d])
+    e = edificio
+    if e.size == 0:
+        return np.array([0,0],dtype=int)
+    return np.array([[e[0], e[1]],[e[2],0]],dtype=int)
 
 
-def unirSilhuetas(s1, s2):
+def unirSilhuetas(s1:np.ndarray, s2:np.ndarray):
     """
 
     Une duas silhuetas em uma só, tomando em cada posição a maior das duas
@@ -64,61 +48,128 @@ def unirSilhuetas(s1, s2):
     Complexidade: O(p + q), sendo p e q os números de pares de s1 e s2.
 
     """
-    raise NotImplementedError
+    i = j = 0
+    tam_1 = s1.size/2 #cada elemento de silhueta é no formato [x, h], então a quantidade de elementos [x,h] é metade do size
+    tam_2 = s2.size/2
+    s3 = np.empty((1,2),dtype=int)
+    tx = 0
+    h3 = -1
+    x = -1
+    while(i < tam_1 or j<tam_2):
+        if i >= tam_1:
+            s3 = np.vstack((s3, s2[j]))
+            j += 1
+            continue
+        if j >= tam_2:
+            s3 = np.vstack((s3, s1[i]))
+            i+=1
+            continue
+        x1 = s1[i,0]
+        x2 = s2[j,0]
+        h1 = s1[i,1]
+        h2 = s2[j,1]
+        #print('x1: ', x1,'\n h1: ', h1,'\n x2: ', x2,'\n h2: ', h2)
+        #print('h3: ',h3,'\n')
+        if x1 == x2:
+            max_h = max(h1,h2)
+            s3 = np.vstack((s3,np.array([x1,max_h],dtype=int)))
+            i+=1
+            j+=1
+            continue
+        last_stk = tx #ultima pilha
+        if x1 < x2:
+            x = x1
+            tx = 1
+            hx = h1
+        else:
+            x = x2
+            tx = 2
+            hx = h2
+        #print('tx: ',tx,' | last_tx: ',last_stk,'\n')
+        if hx > h3: #adiciona o ponto independente de qual silhueta
+            s3 = np.vstack((s3,np.array([x,hx],dtype = int)))
+            if tx == 1:
+                i+=1
+            else:
+                j+=1
+            h3=hx
+            continue
+        if hx == h3: #ignora o ponto
+            if tx == 1:
+                i+=1
+            else:
+                j+=1
+            continue
+        if  hx < h3: 
+            if tx == last_stk: #adiciona o ponto se for da silhueta anterior
+                s3 = np.vstack((s3,np.array([x,hx],dtype=int)))
+                h3 = hx
+                if tx == 1:
+                    i+=1
+                else:
+                    j+=1
+            else:
+                if tx == 1:
+                    i+=1
+                else:
+                    j+=1
+                tx = last_stk
+            #avança na lista de silhueta respectiva independente se adicionado ou não
+    return s3[1:]
+            
 
 
-def skyline(edificios):
-    """
+def skyline(e, i, j): #(edificios, inicio, fim)
+    if i == j:
+        return silhuetaEdificio(e[i])
+    if i > j: #silhueta vazia
+        return np.array([])
+    meio = (i+j)//2
+    esq = skyline(e, i, meio)
+    dir = skyline(e, meio+1,j)
+    uniao = unirSilhuetas(esq,dir)
+    #print('união:\n',uniao)
+    return uniao
 
-    Calcula a silhueta de um conjunto de edifícios por Divisão e Conquista.
+    
+args = sys.argv[1:]
+file_in = open(args[0])
+file_out_name = args[1]
 
-    Parâmetros:
-        edificios -> lista de triplas (e, h, d), em qualquer ordem
+i = 0
+n = 0
+edificios = np.empty((1,3),dtype=int)
+for line in file_in:
+    #print(line)
+    if i == 0:
+        n = int(line)
+        if n == 0:
+            break
+        i+=1
+        continue
+    l_list = line.split()
+    edificios = np.vstack((edificios,np.array([int(l_list[0]),int(l_list[1]),int(l_list[2])],dtype=int))) #append e,h,d
 
-    Retorno:
-        Silhueta: lista de pares (x, h) onde a altura do contorno muda.
-        Lista vazia se não houver edifícios.
+file_in.close()
 
-    ----
+edificios = edificios[1:]
+edificios = edificios[np.argsort(edificios[:, 0], kind = "mergesort")]
 
-    Etapas:
-        1. Casos básicos: 0 edifícios -> []; 1 edifício -> silhuetaEdificio.
-        2. Divisão: duas metades cujos tamanhos diferem em no máximo 1.
-        3. Conquista: skyline de cada metade, recursivamente.
-        4. Combinação: unirSilhuetas das duas silhuetas.
+sky = skyline(edificios, 0, n-1)
 
-    Complexidade esperada pelo enunciado: O(n log n).
+file_out = open(file_out_name, 'w')
+file_out.write(str(n))
+file_out.write('\n')
+for dot in sky:
+    s = ''
+    for i in range(0,2):
+        s = s+' '*i+str(dot[i])
+    s = s+'\n'
+    file_out.write(s)
+file_out.close()
 
-    """
-    raise NotImplementedError
-
-
-def main(argv):
-    """
-
-    Ponto de entrada do programa: lê a entrada, calcula a silhueta,
-    grava a saída e, se pedido, gera a imagem SVG.
-
-    Parâmetros:
-        argv -> argumentos da linha de comando (sys.argv)
-            argv[1] -> arquivo de entrada
-            argv[2] -> arquivo de saída
-            argv[3] -> arquivo SVG (opcional)
-
-    Retorno:
-        Nenhum.
-
-    ----
-
-    Uso:
-        python skyline.py entrada.txt saida.txt
-        python skyline.py entrada.txt saida.txt imagem.svg
-
-    Quando o terceiro argumento é dado, gerar o SVG é obrigatório.
-
-    """
-    raise NotImplementedError
+    
+    
+    
 
 
-if __name__ == "__main__":
-    main(sys.argv)
