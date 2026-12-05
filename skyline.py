@@ -4,7 +4,7 @@ Projeto e Análise de Algoritmos - EP1: Problema do Skyline
 Integrantes:
     - André Alves Paula da Costa - 834681
     - Rick Robert Tomaz Rezende (RA 831595)
-    - Nome Completo (RA 000000)
+    - Vinicius Souza Rodrigues RA 833212
 
 """
 
@@ -22,75 +22,60 @@ def silhuetaEdificio(edificio:np.ndarray): #edificio = np.array([e,h,d])
     return np.array([[e[0], e[1]],[e[2],0]],dtype=int)
 
 
-def unirSilhuetas(s1:np.ndarray, s2:np.ndarray):
+def unirSilhuetas(s1: np.ndarray, s2: np.ndarray):
     i = j = 0
-    tam_1 = s1.size/2 #cada elemento de silhueta é no formato [x, h], então a quantidade de elementos [x,h] é metade do size
-    tam_2 = s2.size/2
-    s3 = np.empty((1,2),dtype=int)
-    tx = 0
-    h3 = -1
-    x = -1
-    while(i < tam_1 or j<tam_2):
-        if i >= tam_1:
-            s3 = np.vstack((s3, s2[j]))
-            j += 1
-            continue
-        if j >= tam_2:
-            s3 = np.vstack((s3, s1[i]))
-            i+=1
-            continue
-        x1 = s1[i,0]
-        x2 = s2[j,0]
-        h1 = s1[i,1]
-        h2 = s2[j,1]
-        #print('x1: ', x1,'\n h1: ', h1,'\n x2: ', x2,'\n h2: ', h2)
-        #print('h3: ',h3,'\n')
-        if x1 == x2:
-            max_h = max(h1,h2)
-            s3 = np.vstack((s3,np.array([x1,max_h],dtype=int)))
-            i+=1
-            j+=1
-            continue
-        last_stk = tx #ultima pilha
+    tam_1 = len(s1)
+    tam_2 = len(s2)
+    s3 = []
+    
+    h1_ativa = 0
+    h2_ativa = 0
+    h3 = 0  # ultima altura adicionada em s3
+
+    while i < tam_1 and j < tam_2:
+        x1, y1 = int(s1[i, 0]), int(s1[i, 1])
+        x2, y2 = int(s2[j, 0]), int(s2[j, 1])
+
         if x1 < x2:
             x = x1
-            tx = 1
-            hx = h1
-        else:
+            h1_ativa = y1
+            i += 1
+        elif x2 < x1:
             x = x2
-            tx = 2
-            hx = h2
-        #print('tx: ',tx,' | last_tx: ',last_stk,'\n')
-        if hx > h3: #adiciona o ponto independente de qual silhueta
-            s3 = np.vstack((s3,np.array([x,hx],dtype = int)))
-            if tx == 1:
-                i+=1
-            else:
-                j+=1
-            h3=hx
-            continue
-        if hx == h3: #ignora o ponto
-            if tx == 1:
-                i+=1
-            else:
-                j+=1
-            continue
-        if  hx < h3: 
-            if tx == last_stk: #adiciona o ponto se for da silhueta anterior
-                s3 = np.vstack((s3,np.array([x,hx],dtype=int)))
-                h3 = hx
-                if tx == 1:
-                    i+=1
-                else:
-                    j+=1
-            else:
-                if tx == 1:
-                    i+=1
-                else:
-                    j+=1
-                tx = last_stk
-            #avança na lista de silhueta respectiva independente se adicionado ou não
-    return s3[1:]
+            h2_ativa = y2
+            j += 1
+        else:
+            # empate, atualiza ambas as alturas ativas antes de decidir
+            x = x1
+            h1_ativa = y1
+            h2_ativa = y2
+            i += 1
+            j += 1
+
+        max_h = max(h1_ativa, h2_ativa)
+        if max_h != h3:
+            s3.append([x, max_h])
+            h3 = max_h
+
+    # descarrega o restante de s1 sem repetir alturas
+    while i < tam_1:
+        x1, y1 = int(s1[i, 0]), int(s1[i, 1])
+        if y1 != h3:
+            s3.append([x1, y1])
+            h3 = y1
+        i += 1
+
+    # descarrega o restante de s2 sem repetir alturas
+    while j < tam_2:
+        x2, y2 = int(s2[j, 0]), int(s2[j, 1])
+        if y2 != h3:
+            s3.append([x2, y2])
+            h3 = y2
+        j += 1
+
+    if not s3:
+        return np.empty((0, 2), dtype=int)
+    return np.array(s3, dtype=int)
             
 
 
@@ -98,7 +83,7 @@ def skyline(e, i, j): #(edificios, inicio, fim)
     if i == j:
         return silhuetaEdificio(e[i])
     if i > j: #silhueta vazia
-        return np.array([])
+        return np.empty((0, 2), dtype=int)
     meio = (i+j)//2
     esq = skyline(e, i, meio)
     dir = skyline(e, meio+1,j)
@@ -132,8 +117,8 @@ edificios = edificios[np.argsort(edificios[:, 0], kind = "mergesort")]
 
 sky = skyline(edificios, 0, n-1)
 
-file_out = open(file_out_name, 'w')
-file_out.write(str(n))
+file_out = open(file_out_name, "w", encoding="utf-8")
+file_out.write(str(len(sky)))
 file_out.write('\n')
 for dot in sky:
     s = ''
