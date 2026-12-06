@@ -21,6 +21,12 @@ Vídeo: <link>
 
 5. Análise de complexidade
    5.1 Recorrência e tempo
+   silhuetaEdificios = O(1)
+   unirSilhuetas = O(tam1 + tam2) = O(n)
+   skyline = 2T(n/2) + O(n) + O(1)
+
+   Pelo Teorema do Mestre caso 2 temos que f(n) = Θ(n^log_b(a) * log^(k+1)(n)) = Θ(n * log(n))
+   Para o corrente problema, temos que a = 2, b = 2 e k = 0, logo f(n) = Θ(n * log(n))
    5.2 Espaço (pilha de recursão e estruturas auxiliares)
 
 6. Testes (como executar e o que cada caso verifica)
