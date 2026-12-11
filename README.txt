@@ -119,5 +119,59 @@ Vídeo: <link>
    Logo, a complexidade final do espaço utilizado pelo algoritmo é dada por O(log(n)) + O(n) + O(n) + O(n) + O(n) = O(n).
 
 6. Testes (como executar e o que cada caso verifica)
+    Os casos de teste estão organizados na pasta "testes/", compostos por pares de arquivos de entrada ("testeXX_in.txt") e suas saídas esperadas ("testeXX_out.txt").
+    6.1 Como executar os testes
+
+   Para executar um caso de teste individualmente (gerando a saída e opcionalmente o arquivo de imagem):
+       python skyline.py testes/teste01_in.txt saida01.txt imagem01.svg
+
+   Para comparar o arquivo gerado com o gabarito esperado:
+   - No Windows (PowerShell):
+       fc.exe /W saida01.txt testes\teste01_out.txt
+
+   Para executar e validar todos os 11 casos de teste em lote no PowerShell:
+       1..11 | ForEach-Object {
+           $num = "{0:D2}" -f $_
+           python skyline.py "testes/teste${num}_in.txt" "testes/saida${num}.txt"
+           fc.exe /W "testes\saida${num}.txt" "testes\teste${num}_out.txt"
+       }
+
+   6.2 Descrição do que cada caso de teste verifica
+
+   - Teste 01 (teste01_in.txt / teste01_out.txt):
+     Caso de referencia do enunciado, com 7 edificios fora de ordem. Verifica o funcionamento geral do algoritmo combinando sobreposições parciais, edificio totalmente encoberto e intervalos vazios entre blocos.
+
+   - Teste 02 (teste02_in.txt / teste02_out.txt):
+     Entrada vazia. Verifica o caso base, garantindo que a saida contenha apenas "0" e que a geração da imagem desenhe apenas a linha de base horizontal sem erros de indexação.
+
+   - Teste 03 (teste03_in.txt / teste03_out.txt):
+     Um único edifício. Verifica o caso base unitario da função silhuetaEdificio, garantindo a geração exata dos dois pontos criticos.
+
+   - Teste 04 (teste04_in.txt / teste04_out.txt):
+     Edifcios separados por espaços vazios. Verifica se o contorno retorna corretamente a altura 0 ao termino de cada edificio antes de iniciar o proximo bloco.
+
+   - Teste 05 (teste05_in.txt / teste05_out.txt):
+     Sobreposição parcial formando degraus de subida e descida. Verifica se, ao termino de um edificio mais alto, a silhueta desce corretamente para a altura de um edificio intermediario ainda ativo, em vez de cair diretamente para 0.
+
+   - Teste 06 (teste06_in.txt / teste06_out.txt):
+     Edificios inteiramente contidos dentro de um edificio maior (mesmo inicio/fim ou internos). Verifica se os pontos internos encobertos são ignorados e se não ha quedas duplicadas para 0 no descarregamento final da união.
+
+   - Teste 07 (teste07_in.txt / teste07_out.txt):
+     Edificios sobrepostos de mesma altura. Verifica a eliminação de pontos redundantes, fundindo os edificios em um unico teto continuo sem repetir alturas consecutivas.
+
+   - Teste 08 (teste08_in.txt / teste08_out.txt):
+     Empate de coordenadas horizontais no inicio ou no termino de multiplos edificios. Verifica se ambas as alturas ativas são atualizadas simultaneamente antes de registrar o maximo, mantendo as coordenadas x estritamente crescentes.
+
+   - Teste 09 (teste09_in.txt / teste09_out.txt):
+     Edificios adjacentes, tanto de mesma altura quanto de alturas distintas. Verifica a fusão continua sem passagem indevida pelo nível 0 no ponto de encontro.
+
+   - Teste 10 (teste10_in.txt / teste10_out.txt):
+     Edificios duplicados (entradas idênticas). Verifica a união, garantindo que triplas repetidas não gerem pontos duplicados na silhueta final.
+
+   - Teste 11 (teste11_in.txt / teste11_out.txt):
+     Entrada fornecida em ordem inversa, utilizando os mesmos edifícios do Teste 05. Verifica a invariância do resultado em relação a ordem de entrada e o correto funcionamento da pré ordenação com mergesort.
 
 7. Uso de ferramentas de IA
+    - Identificação de erro no caso base vazio (n = 0): o retorno de um vetor vazio causava falha de indexação na etapa de união das silhuetas e erro de acesso (IndexError) na geração do gráfico.
+    - Correção do cabeçalho do arquivo de saida: a primeira linha gravada estava registrando o numero de edificios da entrada em vez da quantidade de pares criticos da silhueta resultante, ajustando o arquivo ao formato especificado no enunciado.
+   - Apoio na revisão e cobertura dos casos de teste: verificação das saidas esperadas elaboradas e na conferencia de que os cenarios de entrada cobriam todos os casos exigidos (entrada vazia, edifício único, edifícios disjuntos, sobreposições parciais, edifícios encobertos, mesmas alturas, empates de coordenadas, adjacências, duplicatas e entradas fora de ordem).
