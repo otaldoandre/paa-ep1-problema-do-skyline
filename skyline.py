@@ -129,14 +129,20 @@ for dot in sky:
 file_out.close()
 
 if len(args) == 3:
-    x = [sky[0][0]] + [point[0] for point in sky]
-    h = [0] + [point[1] for point in sky]
-    ax = plt.gca()
+    if len(sky) == 0:
+        plt.axhline(0, color="black", linewidth=2)
+        plt.xlim(0, 10)
+        plt.ylim(0, 5)
+    else:
+        x = [sky[0][0]] + [point[0] for point in sky]
+        h = [0] + [point[1] for point in sky]
+        ax = plt.gca()
 
-    ax.set_xticks(x)
-    ax.set_yticks(h)
+        ax.set_xticks(x)
+        ax.set_yticks(sorted(set(h)))
 
-    plt.step(x, h, where='post')
+        plt.fill_between(x, h, step="post", color="#b0b0b0", alpha=0.8)
+        plt.step(x, h, where="post", color="black")
 
     plt.xlabel("x")
     plt.ylabel("Height")
