@@ -107,8 +107,17 @@ skyline.py   -> arquivo principal: lê a entrada, contém as funções
        retorne uniao
 
    4.1 Casos básicos
+        Para a silhueta de nenhum edifício retorna um skyline vazio.
+        Para a silhueta de um único edifício retorna a silhueta daquele edifício.
+
    4.2 Divisão
+        Com a lista de edifícios organizada por "e" é separado em metade dos edifícios que tem os menores valores de "e" e metade com os maiores.
+        meio = (i+j)//2
+        onde i e j são o inicio e o fim daquela seção da lista de edifícios.
    4.3 Chamadas recursivas
+        Baseadas na divisão as chamadas recursivas são para o lado esquerdo (metade com "e" inferior ao meio) e lado direito (metade superior).
+        esq = skyline(e, i, meio)
+        dir = skyline(e, meio+1, j)
    4.4 União e justificativa da correção
 
 5. Análise de complexidade
