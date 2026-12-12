@@ -114,13 +114,14 @@ skyline.py   -> arquivo principal: lê a entrada, contém as funções
         se i > j então: #silhueta vazia
             retorne []
    4.2 Divisão
-        Com a lista de edifícios organizada por "e" é separado em metade dos edifícios que tem os menores valores de "e" e metade com os maiores.
+        Com a lista de edifícios organizada por "e" é separado em metade dos edifícios que tem os menores valores de "e" e metade com os maiores. Com diferença de no máximo 1 em quantidade de edifícios.
         meio = (i+j)//2
         onde i e j são o inicio e o fim daquela seção da lista de edifícios.
    4.3 Chamadas recursivas
         Baseadas na divisão as chamadas recursivas são para o lado esquerdo (metade com "e" inferior ao meio) e lado direito (metade superior).
         esq = skyline(e, i, meio)
         dir = skyline(e, meio+1, j)
+        Como do lado esquerdo o j diminui e do lado direito o i cresce, eventualmente i > j ou i = j, fazendo com que a recursão sempre chegue em um caso base retornando algum valor.
    4.4 União e justificativa da correção
 
 5. Análise de complexidade
