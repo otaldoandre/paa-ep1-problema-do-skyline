@@ -118,7 +118,7 @@ skyline.py   -> arquivo principal: lê a entrada, contém as funções
         meio = (i+j)//2
         onde i e j são o inicio e o fim daquela seção da lista de edifícios.
    4.3 Chamadas recursivas
-        Baseadas na divisão as chamadas recursivas são para o lado esquerdo (metade com "e" inferior ao meio) e lado direito (metade superior).
+        Baseadas na divisão, as chamadas recursivas são para o lado esquerdo (edifícios de i até meio) e para o lado direito (edifícios de meio+1 até j).
         esq = skyline(e, i, meio)
         dir = skyline(e, meio+1, j)
         Como do lado esquerdo o j diminui e do lado direito o i cresce, eventualmente i > j ou i = j, fazendo com que a recursão sempre chegue em um caso base retornando algum valor.
@@ -126,14 +126,19 @@ skyline.py   -> arquivo principal: lê a entrada, contém as funções
        A união das sub-silhuetas esquerda (esq) e direita (dir) é feita pela chamada uniao = unirSilhuetas(esq, dir). A função recebe duas matrizes validas e monta a silhueta final na lista auxiliar s3 (que depois vira um array), usando dois indices de leitura (i para s1 e j para s2) e tres variaveis que começam em 0: h1_ativa (altura atual de s1), h2_ativa (altura atual de s2) e h3 (última altura gravada em s3).
 
         O algoritmo funciona corretamente para qualquer quantidade n de edifícios, abaixo a corretude por indução:
+	- Parâmetro da indução: o número n de edifícios do intervalo.
         - Casos base (n = 0 e n = 1):
           Quando i > j (entrada vazia, n = 0), skyline devolve uma matriz vazia. Quando i == j (n = 1), silhuetaEdificio(e[i]) transforma o edificio [e, h, d] na matriz [[e, h], [d, 0]]. Como e < d e h > 0, os pontos ficam em ordem crescente de x, sem repetir alturas seguidas e terminando no chão (altura 0).
-        - Passo recursivo e garantia da união (n >= 2):
+        - Hipótese de indução: suponha que o skyline está correto para qualquer intervalo com menos de n edifícios. Então esq e dir são as silhuetas corretas das metades.
+	- Passo recursivo e garantia da união (n >= 2):
           Como esq (s1) e dir (s2) já representam corretamente as silhuetas das metades esquerda e direita (ordenadas por x e sem pontos repetidos), cada passo de unirSilhuetas(s1, s2) mantém quatro regras:
-          1. Ordem crescente de x: a cada rodada do laço principal (enquanto i < tam_1 e j < tam_2), o codigo compara x1 = s1[i, 0] com x2 = s2[j, 0] e escolhe o menor x, avançando apenas o índice correspondente (ou os dois juntos, se x1 == x2). Isso garante que s3 seja montada sempre da esquerda para a direita.
-          2. Empate na mesma posição (x1 == x2): quando s1 e s2 tem um ponto no mesmo valor de x, as duas alturas ativas (h1_ativa = y1 e h2_ativa = y2) são atualizadas antes de calcular max_h. Isso evita gravar o mesmo x duas vezes e resolve corretamente edificios encostados ou que começam e terminam no mesmo lugar.
-          3. Escolha do ponto mais alto visivel: em cada posição x analisada, a altura que aparece por cima é sempre a maior entre as duas metades ativas, dada por max_h = max(h1_ativa, h2_ativa). Assim, quando o edificio mais alto de um lado acaba, a silhueta desce para o topo do edificio que ainda estiver ativo do outro lado (ou vai para 0, se não sobrar nenhum).
-          4. Sem pontos seguidos de mesma altura: um novo par [x, max_h] só entra em s3 quando max_h != h3. Essa mesma checagem (y1 != h3 e y2 != h3) também é feita nos dois laços finais que descarregam o que sobrou de s1 ou s2. Com isso, edificios escondidos atras de outros ou encostados na mesma altura se juntam em uma linha só, sem repetir alturas.
+          1. Ordem crescente de x: a cada rodada do laço principal (enquanto i < tam_1 e j < tam_2), o código compara x1 = s1[i, 0] com x2 = s2[j, 0] e escolhe o menor x, avançando apenas o índice correspondente (ou os dois juntos, se x1 == x2). Isso garante que s3 seja montada sempre da esquerda para a direita.
+          2. Empate na mesma posição (x1 == x2): quando s1 e s2 tem um ponto no mesmo valor de x, as duas alturas ativas (h1_ativa = y1 e h2_ativa = y2) são atualizadas antes de calcular max_h. Isso evita gravar o mesmo x duas vezes e resolve corretamente edifícios encostados ou que começam e terminam no mesmo lugar.
+          3. Escolha do ponto mais alto visível: em cada posição x analisada, a altura que aparece por cima é sempre a maior entre as duas metades ativas, dada por max_h = max(h1_ativa, h2_ativa). Assim, quando o edifício mais alto de um lado acaba, a silhueta desce para o topo do edifício que ainda estiver ativo do outro lado (ou vai para 0, se não sobrar nenhum).
+          4. Sem pontos seguidos de mesma altura: um novo par [x, max_h] só entra em s3 quando max_h != h3. Essa mesma checagem (y1 != h3 e y2 != h3) também é feita nos dois laços finais que descarregam o que sobrou de s1 ou s2. Com isso, edifícios escondidos atras de outros ou encostados na mesma altura se juntam em uma linha só, sem repetir alturas.
+	Término do laço: cada rodada avança i, j ou os dois, então o laço termina em no máximo tam_1 + tam_2 rodadas. Quando uma lista acaba, sua altura atual é 0, porque toda silhueta termina no chão. Por isso o máximo é a altura da outra lista, e copiar o restante sem repetir alturas está correto.
+
+	Portanto, o algoritmo está correto.
 
 5. Análise de complexidade
    5.1 Recorrência e tempo
@@ -181,39 +186,39 @@ skyline.py   -> arquivo principal: lê a entrada, contém as funções
    6.2 Descrição do que cada caso de teste verifica
 
    - Teste 01 (teste01_in.txt / teste01_out.txt):
-     Caso de referencia do enunciado, com 7 edificios fora de ordem. Verifica o funcionamento geral do algoritmo combinando sobreposições parciais, edificio totalmente encoberto e intervalos vazios entre blocos.
+     Caso de referencia do enunciado, com 7 edifícios fora de ordem. Verifica o funcionamento geral do algoritmo combinando sobreposições parciais, edificio totalmente encoberto e intervalos vazios entre blocos.
 
    - Teste 02 (teste02_in.txt / teste02_out.txt):
-     Entrada vazia. Verifica o caso base, garantindo que a saida contenha apenas "0" e que a geração da imagem desenhe apenas a linha de base horizontal sem erros de indexação.
+     Entrada vazia. Verifica o caso base, garantindo que a saída contenha apenas "0" e que a geração da imagem desenhe apenas a linha de base horizontal sem erros de indexação.
 
    - Teste 03 (teste03_in.txt / teste03_out.txt):
-     Um único edifício. Verifica o caso base unitario da função silhuetaEdificio, garantindo a geração exata dos dois pontos criticos.
+     Um único edifício. Verifica o caso base unitário da função silhuetaEdificio, garantindo a geração exata dos dois pontos críticos.
 
    - Teste 04 (teste04_in.txt / teste04_out.txt):
-     Edifcios separados por espaços vazios. Verifica se o contorno retorna corretamente a altura 0 ao termino de cada edificio antes de iniciar o proximo bloco.
+     Edifícios separados por espaços vazios. Verifica se o contorno retorna corretamente a altura 0 ao termino de cada edifícios antes de iniciar o proximo bloco.
 
    - Teste 05 (teste05_in.txt / teste05_out.txt):
-     Sobreposição parcial formando degraus de subida e descida. Verifica se, ao termino de um edificio mais alto, a silhueta desce corretamente para a altura de um edificio intermediario ainda ativo, em vez de cair diretamente para 0.
+     Sobreposição parcial formando degraus de subida e descida. Verifica se, ao termino de um edifícios mais alto, a silhueta desce corretamente para a altura de um edifício intermediário ainda ativo, em vez de cair diretamente para 0.
 
    - Teste 06 (teste06_in.txt / teste06_out.txt):
-     Edificios inteiramente contidos dentro de um edificio maior (mesmo inicio/fim ou internos). Verifica se os pontos internos encobertos são ignorados e se não ha quedas duplicadas para 0 no descarregamento final da união.
+     Edifícios inteiramente contidos dentro de um edifícios maior (mesmo inicio/fim ou internos). Verifica se os pontos internos encobertos são ignorados e se não ha quedas duplicadas para 0 no descarregamento final da união.
 
    - Teste 07 (teste07_in.txt / teste07_out.txt):
-     Edificios sobrepostos de mesma altura. Verifica a eliminação de pontos redundantes, fundindo os edificios em um unico teto continuo sem repetir alturas consecutivas.
+     Edifícios sobrepostos de mesma altura. Verifica a eliminação de pontos redundantes, fundindo os edifícios em um único teto continuo sem repetir alturas consecutivas.
 
    - Teste 08 (teste08_in.txt / teste08_out.txt):
-     Empate de coordenadas horizontais no inicio ou no termino de multiplos edificios. Verifica se ambas as alturas ativas são atualizadas simultaneamente antes de registrar o maximo, mantendo as coordenadas x estritamente crescentes.
+     Empate de coordenadas horizontais no inicio ou no termino de múltiplos edifícios. Verifica se ambas as alturas ativas são atualizadas simultaneamente antes de registrar o máximo, mantendo as coordenadas x estritamente crescentes.
 
    - Teste 09 (teste09_in.txt / teste09_out.txt):
-     Edificios adjacentes, tanto de mesma altura quanto de alturas distintas. Verifica a fusão continua sem passagem indevida pelo nível 0 no ponto de encontro.
+     Edifícios adjacentes, tanto de mesma altura quanto de alturas distintas. Verifica a fusão continua sem passagem indevida pelo nível 0 no ponto de encontro.
 
    - Teste 10 (teste10_in.txt / teste10_out.txt):
-     Edificios duplicados (entradas idênticas). Verifica a união, garantindo que triplas repetidas não gerem pontos duplicados na silhueta final.
+     Edifícios duplicados (entradas idênticas). Verifica a união, garantindo que triplas repetidas não gerem pontos duplicados na silhueta final.
 
    - Teste 11 (teste11_in.txt / teste11_out.txt):
      Entrada fornecida em ordem inversa, utilizando os mesmos edifícios do Teste 05. Verifica a invariância do resultado em relação a ordem de entrada e o correto funcionamento da pré ordenação com mergesort.
 
 7. Uso de ferramentas de IA
     - Identificação de erro no caso base vazio (n = 0): o retorno de um vetor vazio causava falha de indexação na etapa de união das silhuetas e erro de acesso (IndexError) na geração do gráfico.
-    - Correção do cabeçalho do arquivo de saida: a primeira linha gravada estava registrando o numero de edificios da entrada em vez da quantidade de pares criticos da silhueta resultante, ajustando o arquivo ao formato especificado no enunciado.
-   - Apoio na revisão e cobertura dos casos de teste: verificação das saidas esperadas elaboradas e na conferencia de que os cenarios de entrada cobriam todos os casos exigidos (entrada vazia, edifício único, edifícios disjuntos, sobreposições parciais, edifícios encobertos, mesmas alturas, empates de coordenadas, adjacências, duplicatas e entradas fora de ordem).
+    - Correção do cabeçalho do arquivo de saída: a primeira linha gravada estava registrando o numero de edificios da entrada em vez da quantidade de pares críticos da silhueta resultante, ajustando o arquivo ao formato especificado no enunciado.
+   - Apoio na revisão e cobertura dos casos de teste: verificação das saídas esperadas elaboradas e na conferencia de que os cenários de entrada cobriam todos os casos exigidos (entrada vazia, edifício único, edifícios disjuntos, sobreposições parciais, edifícios encobertos, mesmas alturas, empates de coordenadas, adjacências, duplicatas e entradas fora de ordem).
