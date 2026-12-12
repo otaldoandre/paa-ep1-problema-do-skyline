@@ -2,16 +2,34 @@ Projeto e Análise de Algoritmos - EP1: Problema do Skyline
 
 Integrantes:
     - André Alves Paula da Costa - 834681
-    - Nome Completo (RA 000000)
-    - Nome Completo (RA 000000)
+    - Rick Robert Tomaz Rezende - 831595
+    - Vinicius Souza Rodrigues - 833212
 
 Vídeo: <link>
 
 1. Requisitos e instalação
+É necessário a versão de Python 3.15.2 para rodar a aplicação. Além disso, as seguintes bibliotecas de Python devem estar instaladas:
+- numpy 
+- matplotlib
+
 
 2. Execução
 
+Para executar a aplicação é necessário especificar uma entrada em um arquivo 'entrada.txt' onde o mesmo possui um edifício (s) representados de acordo com a representação apresentada no enunciado do trabalho. 
+
+python skyline.py entrada.txt saida.txt [imagem.svg]
+
+O comando '[imagem.svg]' é opcional.
 3. Estrutura dos arquivos
+
+skyline.py   -> arquivo principal: lê a entrada, contém as funções
+                   silhuetaEdificio, unirSilhuetas e skyline, grava a
+                   saída e gera a imagem SVG.
+   README.txt   -> este arquivo.
+   testes/      -> casos de teste: testeXX_in.txt (entrada) e
+                   testeXX_out.txt (saída esperada).
+   input.txt, output.txt, imagem.svg -> exemplo de entrada, saída e
+                   imagem gerados pelo programa.
 
 4. Solução por Divisão e Conquista
 

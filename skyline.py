@@ -3,15 +3,13 @@ Projeto e Análise de Algoritmos - EP1: Problema do Skyline
 
 Integrantes:
     - André Alves Paula da Costa - 834681
-    - Rick Robert Tomaz Rezende (RA 831595)
-    - Vinicius Souza Rodrigues RA 833212
+    - Rick Robert Tomaz Rezende - 831595
+    - Vinicius Souza Rodrigues - 833212
 
 """
 
 import sys
 import numpy as np
-from arquivos import ler_edificios, escrever_silhueta
-from imagem_svg import gerar_svg
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 
@@ -93,7 +91,7 @@ def skyline(e, i, j): #(edificios, inicio, fim)
 
     
 args = sys.argv[1:]
-file_in = open(args[0])
+file_in = open(args[0], encoding="utf-8")
 file_out_name = args[1]
 
 i = 0
