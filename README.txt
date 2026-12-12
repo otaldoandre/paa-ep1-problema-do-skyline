@@ -123,6 +123,17 @@ skyline.py   -> arquivo principal: lê a entrada, contém as funções
         dir = skyline(e, meio+1, j)
         Como do lado esquerdo o j diminui e do lado direito o i cresce, eventualmente i > j ou i = j, fazendo com que a recursão sempre chegue em um caso base retornando algum valor.
    4.4 União e justificativa da correção
+       A união das sub-silhuetas esquerda (esq) e direita (dir) é feita pela chamada uniao = unirSilhuetas(esq, dir). A função recebe duas matrizes validas e monta a silhueta final na lista auxiliar s3 (que depois vira um array), usando dois indices de leitura (i para s1 e j para s2) e tres variaveis que começam em 0: h1_ativa (altura atual de s1), h2_ativa (altura atual de s2) e h3 (última altura gravada em s3).
+
+        O algoritmo funciona corretamente para qualquer quantidade n de edifícios, abaixo a corretude por indução:
+        - Casos base (n = 0 e n = 1):
+          Quando i > j (entrada vazia, n = 0), skyline devolve uma matriz vazia. Quando i == j (n = 1), silhuetaEdificio(e[i]) transforma o edificio [e, h, d] na matriz [[e, h], [d, 0]]. Como e < d e h > 0, os pontos ficam em ordem crescente de x, sem repetir alturas seguidas e terminando no chão (altura 0).
+        - Passo recursivo e garantia da união (n >= 2):
+          Como esq (s1) e dir (s2) já representam corretamente as silhuetas das metades esquerda e direita (ordenadas por x e sem pontos repetidos), cada passo de unirSilhuetas(s1, s2) mantém quatro regras:
+          1. Ordem crescente de x: a cada rodada do laço principal (enquanto i < tam_1 e j < tam_2), o codigo compara x1 = s1[i, 0] com x2 = s2[j, 0] e escolhe o menor x, avançando apenas o índice correspondente (ou os dois juntos, se x1 == x2). Isso garante que s3 seja montada sempre da esquerda para a direita.
+          2. Empate na mesma posição (x1 == x2): quando s1 e s2 tem um ponto no mesmo valor de x, as duas alturas ativas (h1_ativa = y1 e h2_ativa = y2) são atualizadas antes de calcular max_h. Isso evita gravar o mesmo x duas vezes e resolve corretamente edificios encostados ou que começam e terminam no mesmo lugar.
+          3. Escolha do ponto mais alto visivel: em cada posição x analisada, a altura que aparece por cima é sempre a maior entre as duas metades ativas, dada por max_h = max(h1_ativa, h2_ativa). Assim, quando o edificio mais alto de um lado acaba, a silhueta desce para o topo do edificio que ainda estiver ativo do outro lado (ou vai para 0, se não sobrar nenhum).
+          4. Sem pontos seguidos de mesma altura: um novo par [x, max_h] só entra em s3 quando max_h != h3. Essa mesma checagem (y1 != h3 e y2 != h3) também é feita nos dois laços finais que descarregam o que sobrou de s1 ou s2. Com isso, edificios escondidos atras de outros ou encostados na mesma altura se juntam em uma linha só, sem repetir alturas.
 
 5. Análise de complexidade
    5.1 Recorrência e tempo
