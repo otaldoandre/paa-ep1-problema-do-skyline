@@ -1,13 +1,8 @@
-Fundo natalino, com árvore de natal e luzes
-Personagem: 
-Apenas um show
-
-Mordecai: Matheus
-Pairulito: Paulo
-Rigby: Rick
-Fantasmão: FeLip
-Benson: Bictor
-
-Musculoso: MiChenzo
-Eillyn: EFidel
-Saltitão: Sr. Projetos
+7
+14 7 18
+2 5 7
+18 3 21
+4 8 10
+13 2 15
+3 3 6
+12 4 16
